@@ -23,4 +23,14 @@ export const CARTRIDGE_REGISTRY: CartridgeManifest[] = [
     bannerImage: '/assets/title-bg.png',
     accentColor: '#34d399',
   },
+  {
+    slug: 'treasury-run',
+    title: 'TREASURY RUN',
+    tagline: 'Roam an open Treasury district in an armored truck, or take a bond delivery against the clock by any route.',
+    author: 'Jason Cantor',
+    runtime: 'typescript-react',
+    tags: ['3D DRIVING', 'OPEN WORLD', 'GAMEPAD'],
+    bannerImage: '/assets/treasury-run.webp',
+    accentColor: '#355c49',
+  },
 ];

@@ -1,15 +1,18 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { ArrowLeft, ArrowUpRight } from 'lucide-react';
 import { CARTRIDGE_REGISTRY } from './registry';
 import { TECHFORCE_APPLY_URL } from '../packages/arcade-sdk';
 import PaperworkGame from './games/paperwork/PaperworkGame';
 import DeficitZeroGame from './games/deficit-zero/DeficitZeroGame';
 
-type RoutePath = '/' | '/paperwork' | '/deficit-zero' | '/submit';
+const TreasuryRunGame = lazy(() => import('./games/treasury-run/TreasuryRunGame'));
+
+type RoutePath = '/treasury-run' | '/' | '/paperwork' | '/deficit-zero' | '/submit';
 
 function normalizeRoute(pathname: string): RoutePath {
   if (pathname.startsWith('/paperwork')) return '/paperwork';
   if (pathname.startsWith('/deficit-zero')) return '/deficit-zero';
+  if (pathname.startsWith('/treasury-run')) return '/treasury-run';
   if (pathname.startsWith('/submit')) return '/submit';
   return '/';
 }
@@ -31,11 +34,12 @@ export function App() {
     window.scrollTo(0, 0);
   };
 
-  if (route === '/paperwork' || route === '/deficit-zero') {
-    const activeTitle = route === '/paperwork' ? 'FORM TF-01 // UNIVERSAL PAPERWORK' : 'FORM TF-02 // DEFICIT ZERO';
+  if (route === '/paperwork' || route === '/deficit-zero' || route === '/treasury-run') {
+    const activeTitle = route === '/treasury-run' ? 'FORM TF-03 // TREASURY RUN'
+      : route === '/paperwork' ? 'FORM TF-01 // UNIVERSAL PAPERWORK' : 'FORM TF-02 // DEFICIT ZERO';
     return (
       <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-        <nav
+        <nav className={route === '/treasury-run' ? 'treasury-nav' : undefined}
           style={{
             background: '#faf8f3',
             borderBottom: '1.5px solid #141414',
@@ -83,7 +87,11 @@ export function App() {
         </nav>
 
         <div style={{ flex: 1 }}>
-          {route === '/paperwork' ? <PaperworkGame /> : <DeficitZeroGame />}
+          {route === '/treasury-run' ? (
+            <Suspense fallback={<p role="status">Loading Treasury Run…</p>}>
+              <TreasuryRunGame />
+            </Suspense>
+          ) : route === '/paperwork' ? <PaperworkGame /> : <DeficitZeroGame />}
         </div>
       </div>
     );
@@ -246,6 +254,7 @@ export function App() {
                     {g.tagline}
                   </p>
 
+                  {g.author !== 'U.S. Tech Force' && <p style={{ fontSize: 12, marginBottom: 12 }}>By {g.author}</p>}
                   <button
                     className="buy-btn"
                     style={{ textAlign: 'center', fontWeight: 700, fontSize: 12 }}
@@ -271,7 +280,7 @@ export function App() {
             >
               <div>
                 <div style={{ fontSize: 10.5, fontWeight: 700, color: '#c8372d', marginBottom: 8 }}>
-                  NO. 03 · OPEN SLOT
+                  NO. 04 · OPEN SLOT
                 </div>
                 <h3 className="font-display" style={{ fontSize: 21, fontWeight: 700, color: '#141414', marginBottom: 8 }}>
                   Submit a Cartridge
